@@ -1,0 +1,382 @@
+---
+title: "Reproducible Joint-RPCA validation"
+subtitle: "mia and Gemelli on the revised IBDMDB MGX–MTX data"
+format:
+  html:
+    toc: true
+    toc-depth: 3
+    embed-resources: true
+    code-fold: true
+    code-summary: "Show report code"
+    df-print: paged
+engine: knitr
+execute:
+  echo: false
+  warning: false
+  message: false
+  error: false
+---
+
+```{r}
+#| label: setup
+#| include: false
+
+project_root <- Sys.getenv("MIA_GEMELLI_PROJECT", unset = "")
+if (!nzchar(project_root)) {
+    project_root <- getwd()
+}
+project_root <- normalizePath(project_root, winslash = "/", mustWork = TRUE)
+
+config_path <- file.path(project_root, "config.tsv")
+if (!file.exists(config_path)) {
+    stop(
+        "config.tsv was not found. Follow SETUP.md and render from the ",
+        "project root.",
+        call. = FALSE
+    )
+}
+
+config <- read.delim(config_path, check.names = FALSE)
+if (nrow(config) != 1L) {
+    stop("config.tsv must contain exactly one run.", call. = FALSE)
+}
+
+run_label <- as.character(config$run_label[[1L]])
+input_dir <- file.path(project_root, "input", run_label)
+mia_dir <- file.path(project_root, "results", run_label, "mia")
+gemelli_dir <- file.path(project_root, "results", run_label, "gemelli")
+comparison_dir <- file.path(
+    project_root, "results", run_label, "comparison"
+)
+figures_dir <- file.path(comparison_dir, "figures")
+
+read_result <- function(directory, filename) {
+    path <- file.path(directory, filename)
+    if (!file.exists(path)) {
+        stop(
+            "Missing required result: ", path,
+            "\nRun the workflow in SETUP.md before rendering.",
+            call. = FALSE
+        )
+    }
+    read.delim(
+        path,
+        check.names = FALSE,
+        na.strings = c("NA", "NaN", "")
+    )
+}
+
+show_table <- function(x, caption, digits = 6L) {
+    knitr::kable(
+        x,
+        caption = caption,
+        digits = digits,
+        row.names = FALSE
+    )
+}
+
+show_result <- function(directory, filename, caption, digits = 6L) {
+    show_table(read_result(directory, filename), caption, digits)
+}
+
+show_figure <- function(filename) {
+    path <- file.path(figures_dir, filename)
+    if (!file.exists(path)) {
+        stop("Missing required figure: ", path, call. = FALSE)
+    }
+    knitr::include_graphics(path)
+}
+
+comparison_summary <- read_result(
+    comparison_dir,
+    "comparison_summary.tsv"
+)
+```
+
+# Purpose
+
+This report checks whether Joint-RPCA in `mia` and Gemelli produces the same
+numerical structure when both implementations receive:
+
+- the revised IBDMDB MGX and MTX data;
+- identical exported input matrices;
+- equivalent filtering thresholds;
+- the same training/test split; and
+- the same number of components and iterations.
+
+The full installation and execution instructions are in
+[`SETUP.md`](SETUP.md). The computational details remain in the numbered
+scripts; this report contains only the small amount of code needed to display
+their validated outputs. No machine-specific path is fixed in this report: it
+uses `MIA_GEMELLI_PROJECT` when defined, or the folder from which the report is
+rendered.
+
+::: {.callout-important}
+Filtering and rCLR agreement must be established before differences in
+Joint-RPCA outputs are interpreted.
+:::
+
+# Reproducibility specification
+
+## Run configuration
+
+```{r}
+config_display <- config
+config_display$gemelli_feature_frequency_percent <-
+    100 * config_display$min_feature_frequency
+show_table(config_display, "Configuration used for this run", digits = 8L)
+```
+
+The configuration stores feature prevalence as an R-style proportion. Thus
+`0.10` in `config.tsv` is passed to Gemelli as `10%`.
+
+## Software versions
+
+```{r}
+show_result(
+    mia_dir,
+    "mia_provenance.tsv",
+    "Pinned mia, R, and platform provenance"
+)
+show_result(
+    gemelli_dir,
+    "gemelli_versions.tsv",
+    "Python and Gemelli provenance"
+)
+```
+
+## Input data
+
+```{r}
+show_result(
+    input_dir,
+    "dataset_structure.tsv",
+    "Selected IBDMDB experiments and alternative experiments"
+)
+show_result(
+    input_dir,
+    "input_data_summary.tsv",
+    "Dimensions, sparsity, and detected numerical scale",
+    digits = 8L
+)
+```
+
+The revised IBDMDB assays contain non-integer abundance values. Therefore this
+run evaluates zero/nonzero prevalence filtering. Nonzero count-depth
+thresholds should be validated separately with an integer-count dataset.
+
+# Main result
+
+```{r}
+show_table(
+    comparison_summary,
+    "Stage-wise mia–Gemelli validation summary",
+    digits = 8L
+)
+```
+
+`PASS` is used only for exact or tolerance-based validation gates.
+`DESCRIPTIVE` stages report agreement metrics without imposing an arbitrary
+correlation threshold.
+
+# Filtering and preprocessing
+
+## Configuration parity
+
+```{r}
+show_result(
+    comparison_dir,
+    "config_comparison.tsv",
+    "Configuration recorded independently by mia and Gemelli"
+)
+```
+
+## Filter summaries
+
+```{r}
+show_result(
+    mia_dir,
+    "mia_filter_summary.tsv",
+    "mia filtering summary"
+)
+show_result(
+    gemelli_dir,
+    "gemelli_filter_summary.tsv",
+    "Gemelli filtering summary"
+)
+show_result(
+    comparison_dir,
+    "filter_id_comparison.tsv",
+    "Agreement of retained feature and sample identifiers",
+    digits = 8L
+)
+```
+
+The retained identifier sets must agree exactly. Otherwise, the two methods
+did not analyse the same observations.
+
+## Robust CLR
+
+```{r}
+show_result(
+    comparison_dir,
+    "rclr_comparison.tsv",
+    "Agreement of rCLR values and missingness masks",
+    digits = 12L
+)
+```
+
+The missingness agreement should equal one. Finite-value differences should
+be limited to floating-point precision.
+
+# Joint-RPCA comparison
+
+## Component alignment
+
+Components are matched by the permutation that maximizes the absolute
+sample-score correlations. Signs are determined from sample scores and then
+applied consistently to feature loadings. Sample scores are additionally
+scaled for direct comparison of their numerical magnitude.
+
+```{r}
+show_result(
+    comparison_dir,
+    "component_alignment.tsv",
+    "Component permutation, sign, and sample-score scale",
+    digits = 8L
+)
+```
+
+## Sample scores and sample subspace
+
+```{r}
+show_result(
+    comparison_dir,
+    "sample_score_correlations.tsv",
+    "Component-wise sample-score agreement",
+    digits = 8L
+)
+show_result(
+    comparison_dir,
+    "procrustes_summary.tsv",
+    "Orthogonal Procrustes agreement of the sample subspace",
+    digits = 8L
+)
+```
+
+```{r}
+#| label: sample-score-figure
+#| fig-cap: "Aligned and scaled sample scores from mia and Gemelli."
+
+show_figure("subject_loadings_python_vs_r.png")
+```
+
+## Feature loadings
+
+```{r}
+show_result(
+    comparison_dir,
+    "feature_loading_correlations.tsv",
+    "Feature-loading agreement by modality and component",
+    digits = 8L
+)
+```
+
+```{r}
+#| label: feature-loading-figure
+#| fig-cap: "Feature loadings after applying sample-derived component matching and signs."
+
+show_figure("feature_loadings_python_vs_r.png")
+```
+
+## Singular values and explained variation
+
+```{r}
+show_result(
+    comparison_dir,
+    "singular_value_comparison.tsv",
+    "Singular values after component matching",
+    digits = 10L
+)
+show_result(
+    comparison_dir,
+    "variance_comparison.tsv",
+    "Percentage of variation explained by matched components",
+    digits = 8L
+)
+```
+
+```{r}
+#| label: explained-variation-figure
+#| fig-cap: "Percentage of variation explained by matched components."
+
+show_figure("proportion_explained_python_vs_r.png")
+```
+
+## Pairwise sample distances
+
+```{r}
+show_result(
+    comparison_dir,
+    "distance_comparison.tsv",
+    "Agreement of all unique pairwise sample distances",
+    digits = 10L
+)
+```
+
+Distance agreement is invariant to component signs and therefore provides an
+important validation of the global sample geometry.
+
+## Cross-validation trajectory
+
+```{r}
+show_result(
+    comparison_dir,
+    "cv_iteration_values.tsv",
+    "Cross-validation values by iteration",
+    digits = 10L
+)
+show_result(
+    comparison_dir,
+    "cv_comparison.tsv",
+    "Summary agreement of cross-validation trajectories",
+    digits = 10L
+)
+```
+
+```{r}
+#| label: cross-validation-figure
+#| fig-cap: "Iteration-wise cross-validation metrics from Gemelli and mia."
+
+show_figure("cv_metrics_python_vs_r.png")
+```
+
+# Interpretation
+
+- A filtering mismatch invalidates downstream algorithm attribution.
+- An rCLR mismatch indicates preprocessing disagreement rather than a
+  Joint-RPCA difference.
+- Component-wise correlations assess latent ordering, while scale factors
+  quantify normalization differences.
+- Procrustes and pairwise-distance comparisons assess overall sample geometry.
+- Cross-validation differences may also reflect numerical-library versions and
+  should be reported rather than hidden by rescaling.
+
+# Detailed output files
+
+The report presents every required validation result. Row-level diagnostic
+files—including aligned sample scores, aligned feature loadings, and pairwise
+distance values—remain in:
+
+```text
+results/<run_label>/comparison/
+```
+
+They are retained separately because embedding thousands of diagnostic rows
+would make the report harder to inspect without adding scientific information.
+
+# Report environment
+
+```{r}
+sessionInfo()
+```
