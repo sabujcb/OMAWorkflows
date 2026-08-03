@@ -55,9 +55,8 @@ jobs:
         run: |
           mkdir -p docs/filterRPCAInput_validation
           cp \
-            vignettes/filterRPCAInput_validation/joint-rpca-mia-gemelli-comparison.html \
+            "$RUNNER_TEMP/joint-rpca-mia-gemelli-comparison.html" \
             docs/filterRPCAInput_validation/index.html
-
       - name: Upload pkgdown artifact
         if: github.event_name == 'push'
         uses: actions/upload-artifact@v4
