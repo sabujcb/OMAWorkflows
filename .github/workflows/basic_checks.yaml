@@ -19,6 +19,13 @@ jobs:
       - name: Checkout Repository
         uses: actions/checkout@v6
 
+      - name: Preserve Joint-RPCA validation report
+        run: |
+          cp \
+            inst/doc/filterRPCAInput_validation/joint-rpca-mia-gemelli-comparison.html \
+            "$RUNNER_TEMP/joint-rpca-mia-gemelli-comparison.html"
+
+
       - name: Set up Quarto
         uses: quarto-dev/quarto-actions/setup@v2
         with:
@@ -60,7 +67,7 @@ jobs:
         run: |
           mkdir -p docs/filterRPCAInput_validation
           cp \
-            inst/doc/filterRPCAInput_validation/joint-rpca-mia-gemelli-comparison.html \
+            "$RUNNER_TEMP/joint-rpca-mia-gemelli-comparison.html" \
             docs/filterRPCAInput_validation/index.html
       - name: Upload pkgdown artifact
         if: github.event_name == 'push'
