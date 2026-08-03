@@ -49,7 +49,14 @@ jobs:
 
       - name: Build pkgdown
         run: |
-           PATH=$PATH:$HOME/bin/ Rscript -e 'pkgdown::build_site(".")'
+          PATH=$PATH:$HOME/bin/ Rscript -e 'pkgdown::build_site(".")'
+
+      - name: Add Joint-RPCA validation report
+        run: |
+          mkdir -p docs/filterRPCAInput_validation
+          cp \
+            vignettes/filterRPCAInput_validation/joint-rpca-mia-gemelli-comparison.html \
+            docs/filterRPCAInput_validation/index.html
 
       - name: Upload pkgdown artifact
         if: github.event_name == 'push'

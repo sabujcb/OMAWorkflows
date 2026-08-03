@@ -1,0 +1,2 @@
+run_label	data_variant	min_sample_count	min_feature_count	min_feature_frequency	n_components	max_iterations	n_test_samples	seed	expected_mia_version	expected_mia_commit
+frequency_010	main	0	0	0.10	3	5	10	42	1.21.6	25fa7bb51792566131f2bd8d07b4ebd1fde54b38
