@@ -1,0 +1,179 @@
+---
+title: "Filtering input for Joint-RPCA"
+subtitle: "A reproducible workflow using mia"
+author: "Sabuj Chandra Bhowmick"
+date: "2026-08-03"
+format:
+  html:
+    toc: true
+    toc-depth: 3
+engine: knitr
+execute:
+  echo: true
+  warning: false
+  message: false
+vignette: >
+  %\VignetteEngine{quarto::html}
+  %\VignetteIndexEntry{Filtering input for Joint-RPCA}
+  %\VignetteEncoding{UTF-8}
+---
+
+# Introduction
+
+Robust principal component analysis (RPCA) methods require appropriate
+filtering of the raw count table before robust centered log-ratio
+transformation. Low-depth samples and low-abundance or low-prevalence features
+can otherwise contribute little information and increase computational cost.
+
+The `mia::filterRPCAInput()` function provides Gemelli-style filters for
+`SummarizedExperiment` objects. Samples are retained when their total count
+is strictly greater than `min.sample.count`. Features are retained when both
+their total count and prevalence are strictly greater than the corresponding
+thresholds.
+
+This vignette demonstrates the filtering step with executable R code. The
+complete cross-language comparison of mia and Gemelli is maintained as a
+separate validation report. See the
+[OMAWorkflows package website](https://microbiome.github.io/OMAWorkflows/)
+for additional workflows.
+
+# Installation
+
+Install OMAWorkflows and mia from Bioconductor:
+
+```{r}
+#| eval: false
+
+if (!requireNamespace("BiocManager", quietly = TRUE)) {
+    install.packages("BiocManager")
+}
+BiocManager::install(c("OMAWorkflows", "mia"))
+```
+
+Load the packages used in the example:
+
+```{r}
+library(mia)
+library(SummarizedExperiment)
+```
+
+# Example data
+
+The `GlobalPatterns` dataset contains a raw count assay and is small enough
+for a package vignette.
+
+```{r}
+data(GlobalPatterns, package = "mia")
+tse <- GlobalPatterns
+count_matrix <- assay(tse, "counts")
+
+data.frame(
+    features = nrow(tse),
+    samples = ncol(tse),
+    total_reads = sum(count_matrix)
+)
+```
+
+# Filter the RPCA input
+
+This example retains samples with more than 10,000 reads and features with
+more than 100 total reads and prevalence greater than 10%.
+
+```{r}
+min_sample_count <- 10000
+min_feature_count <- 100
+min_feature_frequency <- 0.10
+
+filtered_tse <- filterRPCAInput(
+    tse,
+    assay.type = "counts",
+    min.sample.count = min_sample_count,
+    min.feature.count = min_feature_count,
+    min.feature.frequency = min_feature_frequency
+)
+
+data.frame(
+    object = c("Before filtering", "After filtering"),
+    features = c(nrow(tse), nrow(filtered_tse)),
+    samples = c(ncol(tse), ncol(filtered_tse))
+)
+```
+
+# Verify the filtering rules
+
+The following calculation independently reconstructs the expected identifiers.
+The checks also demonstrate that all three thresholds use strict
+greater-than comparisons.
+
+```{r}
+expected_samples <- colSums(count_matrix) > min_sample_count
+expected_features <- rowSums(count_matrix) > min_feature_count
+expected_features <- expected_features &
+    rowMeans(count_matrix > 0) > min_feature_frequency
+
+stopifnot(
+    identical(
+        colnames(filtered_tse),
+        colnames(tse)[expected_samples]
+    ),
+    identical(
+        rownames(filtered_tse),
+        rownames(tse)[expected_features]
+    )
+)
+
+data.frame(
+    criterion = c(
+        "Sample total count",
+        "Feature total count",
+        "Feature prevalence"
+    ),
+    threshold = c(
+        min_sample_count,
+        min_feature_count,
+        min_feature_frequency
+    ),
+    comparison = rep("strictly greater than", 3L)
+)
+```
+
+Individual filters can be disabled with `NULL`. This is useful when a
+threshold has already been applied upstream.
+
+```{r}
+unfiltered_tse <- filterRPCAInput(
+    tse,
+    assay.type = "counts",
+    min.sample.count = NULL,
+    min.feature.count = NULL,
+    min.feature.frequency = NULL
+)
+
+stopifnot(identical(dim(unfiltered_tse), dim(tse)))
+```
+
+# Complete mia-Gemelli validation
+
+The complete cross-language validation includes filtering and rCLR agreement,
+component alignment, sample and feature loadings, explained variation, sample
+distances, and cross-validation trajectories.
+
+View the
+[rendered Joint-RPCA validation report](https://microbiome.github.io/OMAWorkflows/filterRPCAInput_validation/)
+or inspect its reproducibility files under
+`inst/doc/filterRPCAInput_validation/`,
+`inst/extdata/filterRPCAInput_validation/`, and
+`inst/scripts/filterRPCAInput_validation/`.
+
+# References
+
+Martino, C., Shenhav, L., Marotz, C. A., et al. (2020).
+Context-aware dimensionality reduction deconvolutes gut microbial community
+dynamics. *Nature Biotechnology*, 39, 165-168.
+[doi:10.1038/s41587-020-0660-7](https://doi.org/10.1038/s41587-020-0660-7).
+
+# Session information
+
+```{r}
+sessionInfo()
+```

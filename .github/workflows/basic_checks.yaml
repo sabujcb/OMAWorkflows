@@ -19,6 +19,9 @@ jobs:
       - name: Checkout Repository
         uses: actions/checkout@v6
 
+      - name: Set up Quarto
+        uses: quarto-dev/quarto-actions/setup@v2
+
       - name: Query dependencies and update old packages
         run: |
           options(repos = c(CRAN = Sys.getenv("CRAN")))
@@ -55,9 +58,8 @@ jobs:
         run: |
           mkdir -p docs/filterRPCAInput_validation
           cp \
-            vignettes/filterRPCAInput_validation/joint-rpca-mia-gemelli-comparison.html \
+            inst/doc/filterRPCAInput_validation/joint-rpca-mia-gemelli-comparison.html \
             docs/filterRPCAInput_validation/index.html
-
       - name: Upload pkgdown artifact
         if: github.event_name == 'push'
         uses: actions/upload-artifact@v4
@@ -67,7 +69,7 @@ jobs:
 
   deploy:
     needs: r-build-and-check
-    if: github.event_name == 'push' && success()
+    if: github.event_name == 'push' && github.ref == 'refs/heads/devel' && success()
     runs-on: ubuntu-latest
     permissions:
       contents: write

@@ -23,8 +23,11 @@ Suggests:
     mia,
     miaViz,
     rmarkdown,
-    pkgdown
+    pkgdown,
+    quarto,
+    SummarizedExperiment
 URL: https://microbiome.github.io/OMAWorkflows/
 BugReports: https://github.com/microbiome/OMAWorkflows/issues/new/choose
-VignetteBuilder: knitr
+VignetteBuilder: knitr, quarto
+SystemRequirements: Quarto command line tool
 DockerImage: ghcr.io/microbiome/OMAWorkflows:latest
