@@ -1,8 +1,8 @@
 url: https://microbiome.github.io/OMAWorkflows/
 
 template:
-  params:
-    bootswatch: flatly
+  bootstrap: 5
+  bootswatch: flatly
 
 home:
   title: "OMAWorkflows"
