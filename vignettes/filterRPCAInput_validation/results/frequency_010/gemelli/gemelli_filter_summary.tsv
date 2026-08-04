@@ -1,0 +1,3 @@
+modality	features_before	features_after	samples_before	samples_after	r_frequency_proportion	gemelli_frequency_percent
+MGX	170	119	60	60	0.1	10.0
+MTX	800	785	60	60	0.1	10.0

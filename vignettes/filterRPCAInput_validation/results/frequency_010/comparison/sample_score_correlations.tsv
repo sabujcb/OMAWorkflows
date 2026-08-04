@@ -1,0 +1,4 @@
+mia_component	gemelli_component	sign	scale_factor	spearman	pearson
+PC1	PC1	1	0.999999999999999	1	1
+PC2	PC2	-1	0.999999999999999	1	1
+PC3	PC3	1	1	1	1

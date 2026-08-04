@@ -15,6 +15,10 @@ execute:
   warning: false
   message: false
   error: false
+vignette: >
+  %\VignetteEngine{quarto::html}
+  %\VignetteIndexEntry{Reproducible Joint-RPCA validation}
+  %\VignetteEncoding{UTF-8}
 ---
 
 ```{r}
@@ -23,7 +27,14 @@ execute:
 
 project_root <- Sys.getenv("MIA_GEMELLI_PROJECT", unset = "")
 if (!nzchar(project_root)) {
-    project_root <- getwd()
+    input_file <- knitr::current_input(dir = TRUE)
+    input_directory <- dirname(
+        normalizePath(input_file, winslash = "/", mustWork = TRUE)
+    )
+    project_root <- file.path(
+        input_directory,
+        "filterRPCAInput_validation"
+    )
 }
 project_root <- normalizePath(project_root, winslash = "/", mustWork = TRUE)
 
@@ -105,11 +116,11 @@ numerical structure when both implementations receive:
 - the same number of components and iterations.
 
 The full installation and execution instructions are in
-[README.md](https://github.com/microbiome/OMAWorkflows/blob/devel/inst/doc/filterRPCAInput_validation/README.md). The computational details remain in the numbered
+[README.md](https://github.com/microbiome/OMAWorkflows/blob/devel/vignettes/filterRPCAInput_validation/README.md). The computational details remain in the numbered
 scripts; this report contains only the small amount of code needed to display
 their validated outputs. No machine-specific path is fixed in this report: it
-uses `MIA_GEMELLI_PROJECT` when defined, or the folder from which the report is
-rendered.
+uses `MIA_GEMELLI_PROJECT` when defined. Otherwise, it uses the
+`filterRPCAInput_validation` support directory beside this vignette.
 
 ::: {.callout-important}
 Filtering and rCLR agreement must be established before differences in

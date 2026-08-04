@@ -1,0 +1,3 @@
+modality	selected_variant	selected_assay	main_features	selected_features	shared_samples	alternative_experiments
+MGX	main	mgx	170	170	60	kingdom;phylum;class;order;family;genus;strain;original
+MTX	main	mtx	800	800	60	gene_function;gene_taxon

@@ -108,8 +108,10 @@ greater-than comparisons.
 ```{r}
 expected_samples <- colSums(count_matrix) > min_sample_count
 expected_features <- rowSums(count_matrix) > min_feature_count
+feature_prevalence <-
+    rowSums(count_matrix > 0) / ncol(count_matrix)
 expected_features <- expected_features &
-    rowMeans(count_matrix > 0) > min_feature_frequency
+    feature_prevalence > min_feature_frequency
 
 stopifnot(
     identical(
@@ -159,11 +161,9 @@ component alignment, sample and feature loadings, explained variation, sample
 distances, and cross-validation trajectories.
 
 View the
-[rendered Joint-RPCA validation report](https://microbiome.github.io/OMAWorkflows/filterRPCAInput_validation/)
-or inspect its reproducibility files under
-`inst/doc/filterRPCAInput_validation/`,
-`inst/extdata/filterRPCAInput_validation/`, and
-`inst/scripts/filterRPCAInput_validation/`.
+[complete Joint-RPCA validation report](https://microbiome.github.io/OMAWorkflows/articles/joint-rpca-mia-gemelli-comparison.html)
+or inspect the
+[reproducibility files](https://github.com/microbiome/OMAWorkflows/tree/devel/vignettes/filterRPCAInput_validation).
 
 # References
 

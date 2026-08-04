@@ -1,0 +1,9 @@
+item	value
+mia_version	1.21.6
+mia_commit	25fa7bb51792566131f2bd8d07b4ebd1fde54b38
+expected_mia_version	1.21.6
+expected_mia_commit	25fa7bb51792566131f2bd8d07b4ebd1fde54b38
+data_variant	main
+frequency_unit	proportion_0_to_1
+r_version	R version 4.5.3 (2026-03-11 ucrt)
+platform	x86_64-w64-mingw32

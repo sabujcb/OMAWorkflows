@@ -1,0 +1,11 @@
+stage	status	primary_result	interpretation
+Configuration	PASS	identical fields = 11/11	All shared filtering, rank, iteration, split-size, and seed settings must match.
+Filtering	PASS	exact retained ID sets = TRUE; minimum Jaccard = 1	This must match exactly before interpreting the ordination.
+rclr preprocessing	PASS	minimum missingness agreement = 1; maximum absolute difference = 7.5495e-15	Missingness should match exactly and numeric differences should be at floating-point scale.
+Sample scores	DESCRIPTIVE	minimum aligned Spearman correlation = 1	Higher aligned correlations indicate similar component-wise sample placement.
+Sample subspace	DESCRIPTIVE	Procrustes correlation = 1; relative error = 2.6281e-15	High correlation and low relative error indicate similar global sample geometry.
+Feature loadings	DESCRIPTIVE	minimum aligned Spearman correlation = 1	Higher aligned correlations indicate similar modality-specific feature patterns.
+Singular values	DESCRIPTIVE	maximum relative difference = 6.5857e-15	Compare corresponding components after applying only the sample-derived sign correction.
+Percent variance	DESCRIPTIVE	maximum absolute percentage-point difference = 1.4921e-13	Gemelli proportions were converted to percent before comparison.
+Sample distances	DESCRIPTIVE	Spearman correlation = 1; Pearson correlation = 1	High correlations indicate similar pairwise sample geometry.
+CV trajectory	DESCRIPTIVE	maximum RMSE across mean/std trajectories = 1.0402e-13	This is diagnostic and may vary with package and linear-algebra versions.

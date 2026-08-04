@@ -1,0 +1,3 @@
+modality	mia_features	gemelli_features	feature_sets_identical	feature_order_identical	feature_jaccard	mia_samples	gemelli_samples	sample_sets_identical	sample_order_identical	sample_jaccard
+MGX	119	119	TRUE	TRUE	1	60	60	TRUE	TRUE	1
+MTX	785	785	TRUE	TRUE	1	60	60	TRUE	TRUE	1

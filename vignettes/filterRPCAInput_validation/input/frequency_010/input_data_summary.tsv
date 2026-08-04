@@ -1,0 +1,3 @@
+modality	features	samples	zero_fraction	non_integer_fraction	detected_scale
+MGX	170	60	0.681078431372549	0.318921568627451	non_integer_abundance
+MTX	800	60	0.308729166666667	0.691270833333333	non_integer_abundance
