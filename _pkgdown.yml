@@ -1,18 +1,15 @@
-url: https://seandavi.github.io/BuildABiocWorkshop
+url: https://microbiome.github.io/OMAWorkflows/
 
 template:
-  params:
-    bootswatch: flatly
-    #ganalytics: UA-99999999-9
+  bootstrap: 5
+  bootswatch: flatly
 
 home:
-  title: "BuildABiocWorkshop"
+  title: "OMAWorkflows"
   type: inverse
-
 
 navbar:
   right:
-   - icon: fa-github
-     href: https://github.com/seandavi/BuildABiocWorkshop
-     
-
+    - icon: fa-github
+      aria-label: GitHub
+      href: https://github.com/microbiome/OMAWorkflows

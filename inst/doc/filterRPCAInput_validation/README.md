@@ -3,6 +3,23 @@
 This guide runs the numbered scripts and then renders one complete HTML report.
 You only need to enter the locations on your computer once in each environment.
 
+The rendered report is published at
+[the OMAWorkflows website](https://microbiome.github.io/OMAWorkflows/filterRPCAInput_validation/).
+
+## Repository locations
+
+The reproducibility files are stored in standard package locations:
+
+- report source, rendered report, and this guide:
+  `inst/doc/filterRPCAInput_validation/`;
+- run configuration: `inst/extdata/filterRPCAInput_validation/config.tsv`;
+- executable scripts: `inst/scripts/filterRPCAInput_validation/`.
+
+For an independent run, copy the report source and configuration into one
+working directory, create a `scripts/` subdirectory, and copy the four
+numbered scripts into it. The resulting working directory is the
+`PROJECT_DIR` shown below.
+
 ## Reproducibility specification
 
 | Item | Fixed value |
@@ -37,7 +54,7 @@ Extract or copy the supplied files into one folder. This folder is called
 ```text
 <PROJECT_DIR>/
 ├── config.tsv
-├── SETUP.md
+├── README.md
 ├── joint-rpca-mia-gemelli-comparison.qmd
 └── scripts/
     ├── 00_check_gemelli_environment.py

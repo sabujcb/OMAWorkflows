@@ -30,7 +30,7 @@ project_root <- normalizePath(project_root, winslash = "/", mustWork = TRUE)
 config_path <- file.path(project_root, "config.tsv")
 if (!file.exists(config_path)) {
     stop(
-        "config.tsv was not found. Follow SETUP.md and render from the ",
+        "config.tsv was not found. Follow README.md and render from the ",
         "project root.",
         call. = FALSE
     )
@@ -55,7 +55,7 @@ read_result <- function(directory, filename) {
     if (!file.exists(path)) {
         stop(
             "Missing required result: ", path,
-            "\nRun the workflow in SETUP.md before rendering.",
+            "\nRun the workflow in README.md before rendering.",
             call. = FALSE
         )
     }
@@ -105,7 +105,7 @@ numerical structure when both implementations receive:
 - the same number of components and iterations.
 
 The full installation and execution instructions are in
-[`SETUP.md`](SETUP.md). The computational details remain in the numbered
+[README.md](https://github.com/microbiome/OMAWorkflows/blob/devel/inst/doc/filterRPCAInput_validation/README.md). The computational details remain in the numbered
 scripts; this report contains only the small amount of code needed to display
 their validated outputs. No machine-specific path is fixed in this report: it
 uses `MIA_GEMELLI_PROJECT` when defined, or the folder from which the report is
